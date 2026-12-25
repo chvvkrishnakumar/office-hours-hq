@@ -1,0 +1,214 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f7f5f0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #111318;
+    }
+
+    #payoff-dot-bg {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(17, 19, 24, 0.08) 2px, transparent 2px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    #payoff-wipe {
+      position: absolute;
+      inset: 0;
+      background: #10131a;
+      transform-origin: bottom center;
+      pointer-events: none;
+    }
+
+    #payoff-safe {
+      position: absolute;
+      left: 120px;
+      top: 292px;
+      width: 660px;
+      height: 940px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #payoff-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #111318;
+      padding-bottom: 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #111318;
+    }
+
+    #payoff-seen {
+      color: #0f7a53;
+    }
+
+    #payoff-card-wrap {
+      position: relative;
+    }
+
+    #payoff-reply-card {
+      background: #ffffff;
+      border: 4px solid #111318;
+      border-radius: 26px;
+      padding: 36px 34px;
+      box-shadow: 12px 12px 0 #111318;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    #payoff-who {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #525866;
+    }
+
+    #payoff-boss-msg {
+      font-family: "Inter", sans-serif;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: #111318;
+    }
+
+    /* Emerald stamp slams over bottom-right corner of the card */
+    #payoff-stamp {
+      position: absolute;
+      right: 12px;
+      bottom: -34px;
+      padding: 12px 24px;
+      background: #e9f7f1;
+      border: 5px solid #0f7a53;
+      border-radius: 12px;
+      color: #0f7a53;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    #payoff-cta {
+      width: 100%;
+      padding: 26px 30px;
+      background: #111318;
+      color: #2ee6a6;
+      border-radius: 20px;
+      font-family: "Inter", sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    #payoff-series {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #525866;
+      letter-spacing: 0.06em;
+    }
+
+    #payoff-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 190px;
+      background: #2ee6a6;
+      border-top: 4px solid #111318;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="payoff" data-width="1080" data-height="1920">
+    <div id="payoff-dot-bg" data-layout-ignore></div>
+
+    <div id="payoff-safe">
+      <div id="payoff-head">
+        <span>5:58 PM · REPLY</span>
+        <span id="payoff-seen">SEEN ✓✓</span>
+      </div>
+
+      <div id="payoff-card-wrap">
+        <div id="payoff-reply-card">
+          <div id="payoff-who">MARCUS (VP)</div>
+          <div id="payoff-boss-msg" data-var-text="boss_retreat">
+            Actually, Monday 10 AM works. Have a great weekend!
+          </div>
+        </div>
+        <div id="payoff-stamp" data-layout-allow-overlap>BOUNDARY: HELD</div>
+      </div>
+
+      <div id="payoff-cta">
+        <span data-var-text="cta_text">Save this reply for next Friday.</span>
+        <span>→</span>
+      </div>
+
+      <div id="payoff-series"><span data-var-text="part_badge">OFFICE HOURS · EP 01</span> · NEXT PART SOON</div>
+    </div>
+
+    <div id="payoff-band" data-layout-ignore></div>
+    <div id="payoff-wipe" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Crisp upward shutter reveal
+      tl.fromTo(
+        "#payoff-wipe",
+        { scaleY: 1 },
+        { scaleY: 0, duration: 0.34, ease: "expo.out" },
+        0
+      );
+
+      // Retreat reply card slams in
+      tl.fromTo(
+        "#payoff-reply-card",
+        { opacity: 0, y: 36, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" },
+        0.24
+      );
+
+      // Victory stamp slams onto card at cheeky -6deg tilt
+      tl.fromTo(
+        "#payoff-stamp",
+        { opacity: 0, scale: 1.75, rotation: -14 },
+        { opacity: 1, scale: 1, rotation: -6, duration: 0.32, ease: "power4.out" },
+        0.82
+      );
+
+      // CTA rises cleanly, holds dead-still > 2.2s for reading + clean loop
+      tl.fromTo(
+        "#payoff-cta",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.42, ease: "expo.out" },
+        1.15
+      );
+
+      tl.fromTo(
+        "#payoff-band",
+        { scaleX: 0, transformOrigin: "left center" },
+        { scaleX: 1, duration: 0.55, ease: "expo.out" },
+        1.1
+      );
+
+      window.__timelines["payoff"] = tl;
+    })();
+  </script>
+</template>

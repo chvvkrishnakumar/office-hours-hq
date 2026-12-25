@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {
+      "id": "part_badge",
+      "type": "string",
+      "label": "Episode / Part Badge",
+      "default": "OFFICE HOURS · EP 01"
+    },
+    {
+      "id": "hook_line",
+      "type": "string",
+      "label": "Hook Line",
+      "default": "Your boss pings you at 5:55 PM on Friday."
+    },
+    {
+      "id": "boss_name",
+      "type": "string",
+      "label": "Manager Name",
+      "default": "Marcus (VP)"
+    },
+    {
+      "id": "boss_msg_1",
+      "type": "string",
+      "label": "Boss Message 1",
+      "default": "Quick board deck. Super simple. 40 slides."
+    },
+    {
+      "id": "boss_msg_2",
+      "type": "string",
+      "label": "Boss Message 2",
+      "default": "Can you send it before dinner?"
+    },
+    {
+      "id": "smart_reply",
+      "type": "string",
+      "label": "Smart Reply Script",
+      "default": "Happy to help. Which Monday launch should I pause so I can finish this tonight?"
+    },
+    {
+      "id": "boss_retreat",
+      "type": "string",
+      "label": "Boss Retreat Reply",
+      "default": "Actually, Monday 10 AM works. Have a great weekend!"
+    },
+    {
+      "id": "cta_text",
+      "type": "string",
+      "label": "Closing CTA",
+      "default": "Save this reply for next Friday."
+    },
+    {
+      "id": "captions_json",
+      "type": "string",
+      "label": "Synced Captions JSON",
+      "default": "[]"
+    }
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+    <title>OFFICE HOURS — Workplace Stories</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/Inter-700.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("assets/fonts/JetBrainsMono-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("assets/fonts/JetBrainsMono-700.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "EB Garamond";
+        src: url("assets/fonts/EBGaramond-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "EB Garamond";
+        src: url("assets/fonts/EBGaramond-700.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: block;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #f7f5f0;
+        font-family: "Inter", sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #f7f5f0;
+      }
+
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div
+        id="hook"
+        class="scene-host"
+        data-composition-id="hook"
+        data-composition-src="compositions/hook.html"
+        data-start="0"
+        data-duration="3.0"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 1"
+      ></div>
+
+      <div
+        id="chat"
+        class="scene-host"
+        data-composition-id="chat"
+        data-composition-src="compositions/chat.html"
+        data-start="3.0"
+        data-duration="4.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 2"
+      ></div>
+
+      <div
+        id="reply"
+        class="scene-host"
+        data-composition-id="reply"
+        data-composition-src="compositions/reply.html"
+        data-start="7.6"
+        data-duration="3.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 3"
+      ></div>
+
+      <div
+        id="payoff"
+        class="scene-host"
+        data-composition-id="payoff"
+        data-composition-src="compositions/payoff.html"
+        data-start="11.4"
+        data-duration="3.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 4"
+      ></div>
+
+      <div
+        id="captions"
+        class="scene-host"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="15"
+        data-track-index="2"
+        data-track-kind="captions"
+        data-width="1080"
+        data-height="1920"
+        style="z-index: 10"
+      ></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

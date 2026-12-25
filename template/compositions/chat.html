@@ -1,0 +1,356 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #e9ecf1;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #111318;
+    }
+
+    #chat-wipe {
+      position: absolute;
+      inset: 0;
+      background: #111318;
+      transform-origin: top center;
+      pointer-events: none;
+    }
+
+    #chat-safe {
+      position: absolute;
+      left: 120px;
+      top: 292px;
+      width: 660px;
+      height: 940px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Mock desktop chat app card (clean original UI) */
+    #chat-window {
+      width: 100%;
+      background: #ffffff;
+      border: 4px solid #111318;
+      border-radius: 26px;
+      box-shadow: 12px 12px 0 #111318;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #chat-titlebar {
+      background: #111318;
+      color: #fffdf8;
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #chat-who {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #chat-online-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2ee6a6;
+    }
+
+    #chat-name {
+      font-family: "Inter", sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #fffdf8;
+    }
+
+    #chat-chan {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #b8bec9;
+    }
+
+    #chat-thread {
+      padding: 26px 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 410px;
+    }
+
+    .msg-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #525866;
+    }
+
+    .msg-bubble {
+      background: #f2f4f7;
+      border: 2.5px solid #d7dce4;
+      border-radius: 6px 20px 20px 20px;
+      padding: 18px 22px;
+      font-size: 34px;
+      line-height: 1.28;
+      font-weight: 700;
+      color: #111318;
+    }
+
+    .msg-bubble-hot {
+      background: #fff1ef;
+      border-color: #c82818;
+      color: #111318;
+    }
+
+    /* Typing indicator dots */
+    #chat-typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f2f4f7;
+      border: 2px solid #d7dce4;
+      border-radius: 18px;
+      padding: 14px 20px;
+      width: fit-content;
+    }
+
+    .t-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #525866;
+    }
+
+    /* Draft bar showing hesitation -> backspace */
+    #chat-draft-bar {
+      margin: 0 22px 24px;
+      padding: 18px 22px;
+      border: 3px solid #111318;
+      border-radius: 16px;
+      background: #fafbfc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #chat-draft-text {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #111318;
+      min-height: 36px;
+    }
+
+    #chat-draft-cursor {
+      display: inline-block;
+      width: 4px;
+      height: 32px;
+      background: #c82818;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    /* Weekend calendar card physically getting crossed out */
+    #chat-weekend {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px;
+      background: #111318;
+      color: #fffdf8;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    #chat-weekend-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fffdf8;
+    }
+
+    #chat-weekend-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #d4ff2b;
+    }
+
+    #chat-slash {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 50%;
+      height: 10px;
+      margin-top: -5px;
+      background: #ff4430;
+      transform-origin: left center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="chat" data-width="1080" data-height="1920">
+    <div id="chat-safe">
+      <div id="chat-window">
+        <div id="chat-titlebar">
+          <div id="chat-who">
+            <span id="chat-online-dot"></span>
+            <span id="chat-name" data-var-text="boss_name">Marcus (VP)</span>
+          </div>
+          <span id="chat-chan">5:55 PM</span>
+        </div>
+
+        <div id="chat-thread">
+          <div id="cm-1" class="msg-block">
+            <span class="msg-meta">5:55 PM · sent</span>
+            <div class="msg-bubble" data-var-text="boss_msg_1">
+              Quick board deck. Super simple. 40 slides.
+            </div>
+          </div>
+
+          <div id="cm-2" class="msg-block">
+            <span class="msg-meta">5:55 PM · high priority</span>
+            <div class="msg-bubble msg-bubble-hot" data-var-text="boss_msg_2">
+              Can you send it before dinner?
+            </div>
+          </div>
+
+          <div id="chat-typing" aria-hidden="true">
+            <span id="td-1" class="t-dot"></span>
+            <span id="td-2" class="t-dot"></span>
+            <span id="td-3" class="t-dot"></span>
+          </div>
+        </div>
+
+        <div id="chat-draft-bar">
+          <div>
+            <span id="chat-draft-text">Actually I’m logging off—</span><span id="chat-draft-cursor"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="chat-weekend">
+        <span id="chat-weekend-label">SAT · SUN PLANS</span>
+        <span id="chat-weekend-tag">FREE</span>
+        <div id="chat-slash"></div>
+      </div>
+    </div>
+
+    <div id="chat-wipe" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const draftEl = document.getElementById("chat-draft-text");
+      const weekendTag = document.getElementById("chat-weekend-tag");
+
+      // Curtain pull revealing the workspace chat window
+      tl.fromTo(
+        "#chat-wipe",
+        { scaleY: 1 },
+        { scaleY: 0, duration: 0.32, ease: "expo.out" },
+        0
+      );
+
+      // Message 1 drops in fast
+      tl.fromTo(
+        "#cm-1",
+        { opacity: 0, y: 28, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.4)" },
+        0.22
+      );
+
+      // Typing dots bounce deterministically (finite pulses)
+      tl.fromTo(
+        "#chat-typing",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.2 },
+        0.75
+      );
+      [0.85, 1.15].forEach(function (t0) {
+        ["#td-1", "#td-2", "#td-3"].forEach(function (sel, i) {
+          tl.fromTo(
+            sel,
+            { y: 0 },
+            { y: -10, duration: 0.14, ease: "power2.out" },
+            t0 + i * 0.08
+          );
+          tl.to(sel, { y: 0, duration: 0.14, ease: "power2.in" }, t0 + i * 0.08 + 0.14);
+        });
+      });
+      tl.to("#chat-typing", { opacity: 0, duration: 0.14 }, 1.48);
+
+      // Message 2 slams in hot red border
+      tl.fromTo(
+        "#cm-2",
+        { opacity: 0, y: 30, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.5)" },
+        1.55
+      );
+
+      // Live type -> hesitate -> backspace draft proxy
+      const draftFull = "Actually I’m logging off—";
+      const typer = { n: 0 };
+      function syncDraft() {
+        const count = Math.max(0, Math.min(draftFull.length, Math.round(typer.n)));
+        draftEl.textContent = count > 0 ? draftFull.slice(0, count) : "Reply...";
+      }
+      tl.fromTo(
+        typer,
+        { n: 0 },
+        { n: draftFull.length, duration: 0.85, ease: "none", onUpdate: syncDraft },
+        2.15
+      );
+      // Hesitate, then furiously backspace
+      tl.to(
+        typer,
+        { n: 0, duration: 0.65, ease: "power2.in", onUpdate: syncDraft },
+        3.25
+      );
+
+      // Weekend gets crossed out with red strike-through!
+      tl.fromTo(
+        "#chat-slash",
+        { scaleX: 0, rotation: -3 },
+        {
+          scaleX: 1,
+          rotation: -3,
+          duration: 0.36,
+          ease: "expo.out",
+          onUpdate: function () {
+            if (tl.time() > 3.1) {
+              weekendTag.textContent = "AT RISK";
+              weekendTag.style.color = "#ff6b57";
+            } else {
+              weekendTag.textContent = "FREE";
+              weekendTag.style.color = "#d4ff2b";
+            }
+          },
+        },
+        2.95
+      );
+
+      // Subtle card exit into midnight focus twist
+      tl.to(
+        "#chat-safe",
+        { y: -32, opacity: 0, scale: 0.96, duration: 0.28, ease: "power3.in" },
+        4.28
+      );
+
+      syncDraft();
+      window.__timelines["chat"] = tl;
+    })();
+  </script>
+</template>

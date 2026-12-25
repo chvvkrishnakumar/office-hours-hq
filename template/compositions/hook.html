@@ -1,0 +1,319 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #f7f5f0;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #111318;
+    }
+
+    #hook-dot-bg {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(17, 19, 24, 0.085) 2px, transparent 2px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    #hook-top-strip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 16px;
+      background: #c82818;
+      transform-origin: left center;
+    }
+
+    #hook-safe {
+      position: absolute;
+      left: 120px;
+      top: 292px;
+      width: 660px;
+      height: 940px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Realistic incoming notification card */
+    #hook-notif {
+      background: #111318;
+      color: #fffdf8;
+      border-radius: 24px;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 22px 48px rgba(17, 19, 24, 0.22);
+    }
+
+    #hook-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: #c82818;
+      color: #fffdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Inter", sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    #hook-badge {
+      position: absolute;
+      right: -8px;
+      top: -8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #d4ff2b;
+      color: #111318;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #hook-notif-body {
+      flex: 1;
+    }
+
+    #hook-notif-top {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #b8bec9;
+      margin-bottom: 4px;
+    }
+
+    #hook-notif-msg {
+      font-family: "Inter", sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: #fffdf8;
+      line-height: 1.15;
+    }
+
+    /* Giant Friday clock card */
+    #hook-clock-card {
+      background: #ffffff;
+      border: 4px solid #111318;
+      border-radius: 26px;
+      padding: 34px 36px;
+      box-shadow: 12px 12px 0 #111318;
+    }
+
+    #hook-clock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    #hook-day-pill {
+      display: inline-block;
+      padding: 8px 18px;
+      background: #c82818;
+      color: #fffdf8;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-radius: 8px;
+    }
+
+    #hook-status {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #0f7a53;
+    }
+
+    #hook-clock-digits {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 138px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      color: #111318;
+    }
+
+    #hook-clock-ampm {
+      font-size: 46px;
+      color: #c82818;
+      margin-left: 8px;
+    }
+
+    /* Second-person TalkToEllery-inspired hook statement */
+    #hook-headline {
+      font-family: "Inter", sans-serif;
+      font-size: 62px;
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: #111318;
+    }
+
+    #hook-series-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #525866;
+      letter-spacing: 0.06em;
+    }
+
+    #hook-series-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #c82818;
+    }
+
+    /* Decorative lower desk tab outside safe zone */
+    #hook-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 220px;
+      background: #111318;
+      display: flex;
+      align-items: center;
+      padding: 0 90px;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    #hook-dock-text {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: #525866;
+      letter-spacing: 0.1em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="hook" data-width="1080" data-height="1920">
+    <div id="hook-dot-bg" data-layout-ignore></div>
+    <div id="hook-top-strip" data-layout-ignore></div>
+
+    <div id="hook-safe">
+      <div id="hook-notif">
+        <div id="hook-avatar">
+          M
+          <span id="hook-badge">1</span>
+        </div>
+        <div id="hook-notif-body">
+          <div id="hook-notif-top">NOW · #direct</div>
+          <div id="hook-notif-msg">“Quick favor? 👀”</div>
+        </div>
+      </div>
+
+      <div id="hook-clock-card">
+        <div id="hook-clock-row">
+          <span id="hook-day-pill">FRIDAY</span>
+          <span id="hook-status">● LOGGING OFF</span>
+        </div>
+        <div id="hook-clock-digits">
+          <span id="hook-time-txt">5:54</span><span id="hook-clock-ampm">PM</span>
+        </div>
+      </div>
+
+      <h1 id="hook-headline" data-var-text="hook_line">Your boss pings you at 5:55 PM on Friday.</h1>
+
+      <div id="hook-series-row">
+        <span id="hook-series-dot"></span>
+        <span data-var-text="part_badge">OFFICE HOURS · EP 01</span>
+      </div>
+    </div>
+
+    <div id="hook-dock" data-layout-ignore>
+      <span id="hook-dock-text">DO NOT DISTURB: OFF</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const timeTxt = document.getElementById("hook-time-txt");
+      const statusTxt = document.getElementById("hook-status");
+
+      // Frame 0 is immediately bold and readable — headline & clock already visible!
+      tl.fromTo(
+        "#hook-top-strip",
+        { scaleX: 0.1 },
+        { scaleX: 1, duration: 2.95, ease: "none" },
+        0
+      );
+
+      // Notification slams down from top at 0.2s with tactile spring
+      tl.fromTo(
+        "#hook-notif",
+        { y: -90, opacity: 0.2, scale: 0.94 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" },
+        0.18
+      );
+
+      // Clock flip at 0.85s: 5:54 -> 5:55 + status flips red
+      const flip = { stage: 0 };
+      tl.fromTo(
+        flip,
+        { stage: 0 },
+        {
+          stage: 1,
+          duration: 0.2,
+          onUpdate: function () {
+            if (flip.stage >= 0.5) {
+              timeTxt.textContent = "5:55";
+              statusTxt.textContent = "● ACTIVE NOW";
+              statusTxt.style.color = "#c82818";
+            } else {
+              timeTxt.textContent = "5:54";
+              statusTxt.textContent = "● LOGGING OFF";
+              statusTxt.style.color = "#0f7a53";
+            }
+          },
+        },
+        0.8
+      );
+
+      // Micro shock bump on clock card when 5:55 hits
+      tl.fromTo(
+        "#hook-clock-card",
+        { scale: 1 },
+        { scale: 1.035, duration: 0.14, ease: "power2.out" },
+        0.88
+      );
+      tl.to("#hook-clock-card", { scale: 1, duration: 0.28, ease: "expo.out" }, 1.02);
+
+      // Notification badge pop on impact
+      tl.fromTo(
+        "#hook-badge",
+        { scale: 1 },
+        { scale: 1.32, duration: 0.16, ease: "power2.out" },
+        0.92
+      );
+      tl.to("#hook-badge", { scale: 1, duration: 0.28, ease: "back.out(1.6)" }, 1.08);
+
+      // Subtle punch-out right into chat window
+      tl.to(
+        "#hook-safe",
+        { scale: 0.94, opacity: 0, y: -30, duration: 0.25, ease: "power3.in" },
+        2.7
+      );
+
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

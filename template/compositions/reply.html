@@ -1,0 +1,221 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #10131a;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: #f7f5f0;
+    }
+
+    #reply-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(46, 230, 166, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(46, 230, 166, 0.06) 1px, transparent 1px);
+      background-size: 90px 90px;
+      pointer-events: none;
+    }
+
+    #reply-wipe {
+      position: absolute;
+      inset: 0;
+      background: #2ee6a6;
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    #reply-safe {
+      position: absolute;
+      left: 120px;
+      top: 292px;
+      width: 660px;
+      height: 940px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #reply-tag {
+      display: inline-flex;
+      width: fit-content;
+      padding: 10px 22px;
+      background: #2ee6a6;
+      color: #10131a;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-radius: 8px;
+    }
+
+    #reply-headline {
+      margin-top: 24px;
+      font-family: "Inter", sans-serif;
+      font-size: 74px;
+      font-weight: 700;
+      line-height: 0.99;
+      letter-spacing: -0.045em;
+      color: #f7f5f0;
+    }
+
+    #reply-em {
+      font-family: "EB Garamond", serif;
+      font-size: 86px;
+      color: #2ee6a6;
+    }
+
+    /* High-contrast copy-paste boundary script box */
+    #reply-box {
+      border: 3px solid #2ee6a6;
+      background: #171b24;
+      border-radius: 24px;
+      padding: 34px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    #reply-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #9ba5b8;
+    }
+
+    #reply-script {
+      font-family: "Inter", sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f7f5f0;
+    }
+
+    #reply-send-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 2px solid rgba(255, 255, 255, 0.12);
+      padding-top: 20px;
+    }
+
+    #reply-status {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #9ba5b8;
+    }
+
+    #reply-send-btn {
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: #2ee6a6;
+      color: #10131a;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="reply" data-width="1080" data-height="1920">
+    <div id="reply-grid" data-layout-ignore></div>
+
+    <div id="reply-safe">
+      <div>
+        <div id="reply-tag">THE MOVE</div>
+        <h2 id="reply-headline">Ask which <span id="reply-em">priority</span> gets dropped.</h2>
+      </div>
+
+      <div id="reply-box">
+        <div id="reply-box-head">
+          <span>SEND THIS</span>
+          <span>5:57 PM</span>
+        </div>
+        <div id="reply-script" data-var-text="smart_reply">
+          Happy to help. Which Monday launch should I pause so I can finish this tonight?
+        </div>
+        <div id="reply-send-row">
+          <span id="reply-status">DRAFT READY</span>
+          <span id="reply-send-btn">SEND ↑</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="reply-wipe" data-layout-ignore></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const statusEl = document.getElementById("reply-status");
+      const btnEl = document.getElementById("reply-send-btn");
+
+      // Electric mint shutter wipe in
+      tl.fromTo(
+        "#reply-wipe",
+        { scaleX: 1 },
+        { scaleX: 0, duration: 0.32, ease: "expo.out" },
+        0
+      );
+
+      // Headline sharpen
+      tl.fromTo(
+        "#reply-headline",
+        { opacity: 0, y: 24, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.44, ease: "power4.out" },
+        0.16
+      );
+
+      // Reply box snaps up
+      tl.fromTo(
+        "#reply-box",
+        { opacity: 0, y: 40, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: "back.out(1.4)" },
+        0.48
+      );
+
+      // Send button tap press -> flips status to SENT!
+      tl.fromTo(
+        "#reply-send-btn",
+        { scale: 1 },
+        { scale: 0.9, duration: 0.12, ease: "power2.in" },
+        2.6
+      );
+      tl.to(
+        "#reply-send-btn",
+        {
+          scale: 1,
+          duration: 0.24,
+          ease: "back.out(1.6)",
+          onUpdate: function () {
+            if (tl.time() >= 2.65) {
+              statusEl.textContent = "✓ SENT 5:57 PM";
+              statusEl.style.color = "#2ee6a6";
+              btnEl.textContent = "SENT ✓";
+            } else {
+              statusEl.textContent = "DRAFT READY";
+              statusEl.style.color = "#9ba5b8";
+              btnEl.textContent = "SEND ↑";
+            }
+          },
+        },
+        2.72
+      );
+
+      // Clean exit
+      tl.to(
+        "#reply-safe",
+        { opacity: 0, y: -24, duration: 0.25, ease: "power3.in" },
+        3.5
+      );
+
+      window.__timelines["reply"] = tl;
+    })();
+  </script>
+</template>
