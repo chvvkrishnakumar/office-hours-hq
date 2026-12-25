@@ -1,8 +1,8 @@
-name: Office Hours Daily Shorts & Reels
+name: Office Hours Daily YouTube Shorts
 
 on:
   schedule:
-    # Twice-ready daily schedule (adjust freely; no 1-reel-per-day cap).
+    # Daily at 10:15 UTC (15:45 IST). Trigger workflow_dispatch anytime for extra runs.
     - cron: "15 10 * * *"
   workflow_dispatch:
     inputs:
@@ -20,12 +20,8 @@ on:
         type: choice
         default: unlisted
         options: [private, unlisted, public]
-      publish_instagram:
-        description: "Also publish the same video to Instagram Reels (when secrets are set)"
-        type: boolean
-        default: true
       dry_run:
-        description: "Generate, voice, caption, and render only (skip uploads and state commit)"
+        description: "Generate, voice, caption, and render only (skip YouTube upload and state commit)"
         type: boolean
         default: false
 
@@ -33,7 +29,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: office-hours-uploads
+  group: office-hours-youtube-uploads
   cancel-in-progress: false
 
 jobs:
@@ -43,7 +39,6 @@ jobs:
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       PRIVACY: ${{ inputs.privacy || 'unlisted' }}
-      PUBLISH_IG: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_instagram }}
 
     steps:
       - name: Checkout repository
@@ -101,8 +96,6 @@ jobs:
       - name: Generate workplace story (or pop next queued series part)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          INSTAGRAM_USERNAME: ${{ secrets.INSTAGRAM_USERNAME }}
-          YOUTUBE_HANDLE: ${{ vars.YOUTUBE_HANDLE || '' }}
           TOPIC: ${{ inputs.topic || '' }}
           PARTS: ${{ inputs.parts || '' }}
         run: |
@@ -162,40 +155,17 @@ jobs:
           retention-days: 7
 
       - name: Upload to YouTube Shorts
-        id: youtube
         env:
           HAS_YT: ${{ secrets.YOUTUBE_TOKEN_JSON != '' }}
           YOUTUBE_TOKEN_JSON: ${{ env.DRY_RUN != 'true' && secrets.YOUTUBE_TOKEN_JSON || '' }}
-          INSTAGRAM_USERNAME: ${{ secrets.INSTAGRAM_USERNAME }}
         run: |
           if [[ "$DRY_RUN" != "true" && "$HAS_YT" != "true" ]]; then
-            echo "::warning::YOUTUBE_TOKEN_JSON not set; skipping YouTube upload."
-            exit 0
+            echo "::error::Configure YOUTUBE_TOKEN_JSON secret or run with dry_run=true."
+            exit 1
           fi
           args=(--video out/episode.mp4 --meta out/meta.json --state automation_state.json --privacy "$PRIVACY")
           if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
           env -u GH_TOKEN python -B -u scripts/upload_youtube.py "${args[@]}"
-
-      - name: Upload same MP4 to Instagram Reels
-        id: instagram
-        env:
-          HAS_IG: ${{ secrets.INSTAGRAM_ACCESS_TOKEN != '' && secrets.INSTAGRAM_USERNAME != '' }}
-          INSTAGRAM_ACCESS_TOKEN: ${{ env.DRY_RUN != 'true' && secrets.INSTAGRAM_ACCESS_TOKEN || '' }}
-          INSTAGRAM_USERNAME: ${{ secrets.INSTAGRAM_USERNAME }}
-          YOUTUBE_HANDLE: ${{ vars.YOUTUBE_HANDLE || '' }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "$PUBLISH_IG" != "true" ]]; then
-            echo "Instagram upload disabled by workflow input."
-            exit 0
-          fi
-          if [[ "$DRY_RUN" != "true" && "$HAS_IG" != "true" ]]; then
-            echo "::warning::INSTAGRAM_ACCESS_TOKEN or INSTAGRAM_USERNAME not set; skipping Instagram upload."
-            exit 0
-          fi
-          args=(--video out/episode.mp4 --meta out/meta.json --state automation_state.json)
-          if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
-          python -B -u scripts/upload_instagram.py "${args[@]}"
 
       - name: Commit updated queue and upload ledger
         if: env.DRY_RUN != 'true'
@@ -207,7 +177,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- automation_state.json
           if ! git diff --cached --quiet; then
-            git commit -m "Record Office Hours upload progress [skip ci]"
+            git commit -m "Record Office Hours YouTube upload progress [skip ci]"
             gh auth setup-git
             git pull --rebase origin main
             git push origin HEAD:main
