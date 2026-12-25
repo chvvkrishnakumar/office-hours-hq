@@ -1,33 +1,25 @@
-# OFFICE HOURS — Automated YouTube Shorts Pipeline
+# OFFICE HOURS — Automated YouTube Shorts Pipeline (Zero API Keys)
 
-Standalone pipeline publishing relatable `@talktoellery`-inspired workplace stories (single episodes or automatic **multi-part series**) to **YouTube Shorts** with:
+Standalone pipeline publishing **30 prebuilt**, `@talktoellery`-inspired workplace stories (including multi-part cliffhanger series) to **YouTube Shorts** with **zero LLM API calls and zero rate limits**:
 
-- **Gemini (`google-genai`, `gemini-2.5-flash`)** structured script generation + automatic multi-part queue in `automation_state.json`
-- **Free local Kokoro ONNX neural voiceover** (`af_heart`, `1.05x`, zero paid APIs)
+- **30 prebuilt scripts** in `episodes/catalog.json` (standalone + 2-part and 3-part series)
+- **Free local Kokoro ONNX neural voiceover** (`af_heart`, `1.05x`, Apache-2.0)
 - **Parakeet word-level transcription** (`hyperframes transcribe --engine parakeet`) synced into native HTML captions + `out/captions.srt`
 - **HyperFrames `0.10.69` + GSAP** Swiss-editorial vertical template (`1080×1920`, `30 fps`, `15 s`, `--quality delivery`)
 - **`ffmpeg` audio mastering** (`48 kHz` stereo AAC `192 kbps`, `-14 LUFS` / `-1 dBTP`)
-- Reuses the exact `YOUTUBE_TOKEN_JSON` OAuth 2.0 uploader config from `chvvkrishnakumar/mahabharata-shorts` without modifying that repo.
-
-*(Instagram Reels helper `scripts/upload_instagram.py` is kept on disk if you ever want to re-enable it later, and is currently disabled in the workflow.)*
+- **Only 1 secret required:** `YOUTUBE_TOKEN_JSON` (exact same OAuth 2.0 format used in `chvvkrishnakumar/mahabharata-shorts`).
 
 ---
 
-## 1. GitHub Secrets & Optional Variables
+## 1. Secret & Optional Variables
 
-Add under **Settings → Secrets and variables → Actions**:
+Under **Settings → Secrets and variables → Actions**:
 
-### Required Secrets (only 2!)
-| Secret | Value |
-| --- | --- |
-| `GEMINI_API_KEY` | Free API key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
-| `YOUTUBE_TOKEN_JSON` | Same OAuth 2.0 `token.json` content used in `chvvkrishnakumar/mahabharata-shorts` |
-
-### Optional Repository Variables
-| Variable | Default | Options |
+| Type | Name | Value |
 | --- | --- | --- |
-| `TTS_VOICE` | `af_heart` | `am_michael`, `af_bella`, `bm_george` |
-| `TTS_SPEED` | `1.05` | `1.0` – `1.15` |
+| **Secret** | `YOUTUBE_TOKEN_JSON` | Same OAuth 2.0 `token.json` content used in `mahabharata-shorts` |
+| Variable *(optional)* | `TTS_VOICE` | Default `af_heart` (`am_michael`, `af_bella`, `bm_george`) |
+| Variable *(optional)* | `TTS_SPEED` | Default `1.05` (`1.0`–`1.15`) |
 
 ---
 
@@ -36,19 +28,16 @@ Add under **Settings → Secrets and variables → Actions**:
 ```bash
 cd /home/krishna/videos/office-hours-shorts
 gh repo create office-hours-hq --private --source=. --push
-
-gh secret set GEMINI_API_KEY
 gh secret set YOUTUBE_TOKEN_JSON < /path/to/your-token.json
 ```
 
-*(If you don't have `token.json` locally, generate one with `python3 -m pip install -r requirements-youtube.txt && python3 scripts/upload_youtube.py --auth-only` using your Google Cloud Desktop `client_secret.json`.)*
+*(If you don't have `token.json` saved locally, regenerate it with `python3 -m pip install -r requirements-youtube.txt && python3 scripts/upload_youtube.py --auth-only` using your Google Cloud Desktop `client_secret.json`.)*
 
 ---
 
-## 3. Run & Test
+## 3. Run & Add More Episodes
 
-Open **Actions → Office Hours Daily YouTube Shorts → Run workflow**:
-1. First run: check **`dry_run: true`** to verify generation, voiceover, Parakeet captions, and rendered `out/episode.mp4` (uploaded as a 7-day Actions artifact).
-2. Live run: uncheck `dry_run` and pick `unlisted` (default), `private`, or `public`.
-
-Multi-part stories automatically store Parts 2–3 in `automation_state.json["series_queue"]`, and subsequent runs publish each part in order with `PART X/Y` badges and titles.
+- Open **Actions → Office Hours Daily YouTube Shorts → Run workflow**:
+  - Test first with **`dry_run: true`** to inspect the generated `out/episode.mp4`, `out/captions.srt`, and `out/meta.json` artifact.
+  - Run live with `unlisted` (default), `private`, or `public`.
+- Once all 30 episodes are published, the workflow skips cleanly without failing. Add Episode 31+ anytime in `episodes/catalog.json`.

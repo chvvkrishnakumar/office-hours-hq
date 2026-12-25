@@ -3,10 +3,6 @@ google-api-python-client>=2,<3
 google-auth-oauthlib>=1,<2
 google-auth-httplib2>=0.2,<1
 
-# Gemini structured content generation (scripts/generate_content.py)
-google-genai>=1,<2
-pydantic>=2,<3
-
 # Free local neural TTS voiceover (scripts/generate_tts.py)
 kokoro-onnx>=0.4,<1
 soundfile>=0.12,<1
